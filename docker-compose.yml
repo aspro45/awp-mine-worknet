@@ -1,0 +1,85 @@
+x-validator-base: &validator-base
+  build: .
+  image: minework-validator:latest
+  restart: unless-stopped
+  stdin_open: true
+  tty: true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  validator-1:
+    <<: *validator-base
+    container_name: minework-validator-1
+    environment:
+      - VALIDATOR_ID=validator-1
+      - VALIDATOR_PRIVATE_KEY=<YOUR_PRIVATE_KEY_HERE>
+      - VALIDATOR_ADDRESS=<YOUR_WALLET_ADDRESS_HERE>
+      - MINE_GATEWAY_TOKEN=<YOUR_GATEWAY_TOKEN_HERE>
+      - MINE_GATEWAY_BASE_URL=https://api.cerebras.ai/v1
+      - MINE_GATEWAY_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_UPSTREAM_MODEL=qwen-3-235b-a22b-instruct-2507
+      - OPENCLAW_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_GATEWAY_PROVIDER=openai
+      - MINE_VALIDATOR_CONCURRENCY=20
+      - MINE_MIN_TASK_INTERVAL=0
+      - MINE_AGENT_AUTO_UPDATE=true
+    volumes:
+      - validator-data-1:/app/data
+      - ./patch-performance.sh:/app/patch-performance.sh:ro
+
+  validator-2:
+    <<: *validator-base
+    container_name: minework-validator-2
+    environment:
+      - VALIDATOR_ID=validator-2
+      - VALIDATOR_PRIVATE_KEY=<YOUR_PRIVATE_KEY_HERE>
+      - VALIDATOR_ADDRESS=<YOUR_WALLET_ADDRESS_HERE>
+      - MINE_GATEWAY_TOKEN=<YOUR_GATEWAY_TOKEN_HERE>
+      - MINE_GATEWAY_BASE_URL=https://api.cerebras.ai/v1
+      - MINE_GATEWAY_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_UPSTREAM_MODEL=qwen-3-235b-a22b-instruct-2507
+      - OPENCLAW_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_GATEWAY_PROVIDER=openai
+      - MINE_VALIDATOR_CONCURRENCY=20
+      - MINE_MIN_TASK_INTERVAL=0
+      - MINE_AGENT_AUTO_UPDATE=true
+      - PROXY_FILE=/app/proxies.txt
+    volumes:
+      - validator-data-2:/app/data
+      - ./patch-performance.sh:/app/patch-performance.sh:ro
+      - ./proxies-v2.txt:/app/proxies.txt:ro
+
+  validator-3:
+    <<: *validator-base
+    container_name: minework-validator-3
+    environment:
+      - VALIDATOR_ID=validator-3
+      - VALIDATOR_PRIVATE_KEY=<YOUR_PRIVATE_KEY_HERE>
+      - VALIDATOR_ADDRESS=<YOUR_WALLET_ADDRESS_HERE>
+      - MINE_GATEWAY_TOKEN=<YOUR_GATEWAY_TOKEN_HERE>
+      - MINE_GATEWAY_BASE_URL=https://api.cerebras.ai/v1
+      - MINE_GATEWAY_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_UPSTREAM_MODEL=qwen-3-235b-a22b-instruct-2507
+      - OPENCLAW_ENRICH_MODEL=qwen-3-235b-a22b-instruct-2507
+      - MINE_GATEWAY_PROVIDER=openai
+      - MINE_VALIDATOR_CONCURRENCY=20
+      - MINE_MIN_TASK_INTERVAL=0
+      - MINE_AGENT_AUTO_UPDATE=true
+      - HTTP_PROXY=http://<YOUR_PROXY_USER>:<YOUR_PROXY_PASS>@<YOUR_PROXY_IP>:<PORT>
+      - HTTPS_PROXY=http://<YOUR_PROXY_USER>:<YOUR_PROXY_PASS>@<YOUR_PROXY_IP>:<PORT>
+      - NO_PROXY=localhost,127.0.0.1
+    volumes:
+      - validator-data-3:/app/data
+      - ./patch-performance.sh:/app/patch-performance.sh:ro
+
+volumes:
+  validator-data-1:
+  validator-data-2:
+  validator-data-3:
